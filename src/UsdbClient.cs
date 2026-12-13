@@ -20,7 +20,7 @@ internal sealed partial class UsdbClient : IDatabaseSource, ISyncPackageClient
             AutomaticDecompression = DecompressionMethods.All
         })
         {
-            BaseAddress = new Uri("https://usdb.aditi.se/"),
+            BaseAddress = new Uri("https://singdb.aditi.se/"),
             Timeout = TimeSpan.FromSeconds(30),
             MaxResponseContentBufferSize = 4 * 1024 * 1024
         };
@@ -55,7 +55,7 @@ internal sealed partial class UsdbClient : IDatabaseSource, ISyncPackageClient
 
     public async Task<string> DownloadTextAsync(string songId, CancellationToken token)
     {
-        const string query = "query Chart($id: String!) { song(id: $id) { document { rawText } } }";
+        const string query = "query Chart($id: String!) { ultrastar { song(id: $id) { document { rawText } } } }";
         using var response = await http.PostAsJsonAsync("graphql", new { query, variables = new { id = songId } }, token);
         Check(response);
         using var json = JsonDocument.Parse(await response.Content.ReadAsStreamAsync(token));
@@ -63,7 +63,8 @@ internal sealed partial class UsdbClient : IDatabaseSource, ISyncPackageClient
         if (root.TryGetProperty("errors", out _))
             throw new HttpRequestException("Ultrastar Database could not read the chart.", null, HttpStatusCode.BadGateway);
         if (root.TryGetProperty("data", out var data) && data.ValueKind == JsonValueKind.Object &&
-            data.TryGetProperty("song", out var song) && song.ValueKind == JsonValueKind.Object &&
+            data.TryGetProperty("ultrastar", out var catalog) && catalog.ValueKind == JsonValueKind.Object &&
+            catalog.TryGetProperty("song", out var song) && song.ValueKind == JsonValueKind.Object &&
             song.TryGetProperty("document", out var doc) && doc.ValueKind == JsonValueKind.Object &&
             doc.TryGetProperty("rawText", out var text) && text.ValueKind == JsonValueKind.String)
             return text.GetString()!;

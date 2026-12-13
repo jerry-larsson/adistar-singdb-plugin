@@ -9,7 +9,7 @@ public sealed class UsdbClientTests
     {
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token)
         {
-            Assert.Equal("https://usdb.aditi.se", request.RequestUri!.GetLeftPart(UriPartial.Authority));
+            Assert.Equal("https://singdb.aditi.se", request.RequestUri!.GetLeftPart(UriPartial.Authority));
             Assert.Equal("fixture", Assert.Single(request.Headers.GetValues("X-Api-Key")));
             Assert.DoesNotContain("fixture", request.RequestUri.AbsoluteUri);
             return Task.FromResult(respond(request));
@@ -32,7 +32,8 @@ public sealed class UsdbClientTests
             }
             Assert.Equal("/graphql", req.RequestUri!.AbsolutePath);
             Assert.Equal(HttpMethod.Post, req.Method);
-            return Json("""{"data":{"song":{"document":{"rawText":"#TITLE:Test"}}}}""");
+            Assert.Contains("ultrastar { song(", req.Content!.ReadAsStringAsync().GetAwaiter().GetResult());
+            return Json("""{"data":{"ultrastar":{"song":{"document":{"rawText":"#TITLE:Test"}}}}}""");
         }));
         var page = await client.SearchAsync(new(100, 100, "v1"), default);
         Assert.Equal("Åsa", Assert.Single(page.Songs).Artist);

@@ -17,7 +17,7 @@ public sealed class PersonalPlaylistTests
 
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token)
         {
-            Assert.Equal("https://usdb.aditi.se/api/catalog/playlists", request.RequestUri!.ToString());
+            Assert.Equal("https://singdb.aditi.se/api/catalog/playlists", request.RequestUri!.ToString());
             Conditions.Add(request.Headers.IfNoneMatch.SingleOrDefault()?.ToString());
             return Task.FromResult(Responses.Dequeue());
         }
