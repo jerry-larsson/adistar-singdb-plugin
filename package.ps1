@@ -13,9 +13,9 @@ try {
     Copy-Item README.md,LICENSE $folder
     if (Test-Path notices) { Copy-Item -Recurse notices $folder }
     New-Item -ItemType Directory -Force release | Out-Null
-    $zip = "release/ultrastar-usdb-database-$Platform.zip"
+    $zip = "release/adistar-singdb-plugin-$Platform.zip"
     Compress-Archive -LiteralPath $folder -DestinationPath $zip -Force
-    Get-ChildItem release/ultrastar-usdb-database-*-x64.zip | Sort-Object Name | ForEach-Object {
+    Get-ChildItem release/adistar-singdb-plugin-*-x64.zip | Sort-Object Name | ForEach-Object {
         "$((Get-FileHash -LiteralPath $_.FullName).Hash.ToLowerInvariant())  $($_.Name)"
     } | Set-Content release/SHA256SUMS.txt -Encoding ascii
 } finally { Pop-Location }

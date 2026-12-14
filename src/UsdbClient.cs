@@ -35,7 +35,7 @@ internal sealed partial class UsdbClient : IDatabaseSource, ISyncPackageClient
     private static void Check(HttpResponseMessage response)
     {
         if (response.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden)
-            throw new UsdbAuthenticationException("Ultrastar Database rejected the API key. Replace it in Settings → Plugins and sources.");
+            throw new UsdbAuthenticationException("SingDB rejected the API key. Replace it in Settings → Plugins and sources.");
         response.EnsureSuccessStatusCode();
     }
 
@@ -49,7 +49,7 @@ internal sealed partial class UsdbClient : IDatabaseSource, ISyncPackageClient
         if (page?.Songs == null || string.IsNullOrEmpty(page.Revision) || page.TotalCount < 0 ||
             page.Songs.Length != Math.Min(p.Limit, Math.Max(0, page.TotalCount - p.Start)) ||
             page.Songs.Any(s => string.IsNullOrWhiteSpace(s?.Id)) || (p.Revision != null && page.Revision != p.Revision))
-            throw new InvalidDataException("Ultrastar Database returned an invalid catalog page.");
+            throw new InvalidDataException("SingDB returned an invalid catalog page.");
         return page;
     }
 
@@ -61,14 +61,14 @@ internal sealed partial class UsdbClient : IDatabaseSource, ISyncPackageClient
         using var json = JsonDocument.Parse(await response.Content.ReadAsStreamAsync(token));
         var root = json.RootElement;
         if (root.TryGetProperty("errors", out _))
-            throw new HttpRequestException("Ultrastar Database could not read the chart.", null, HttpStatusCode.BadGateway);
+            throw new HttpRequestException("SingDB could not read the chart.", null, HttpStatusCode.BadGateway);
         if (root.TryGetProperty("data", out var data) && data.ValueKind == JsonValueKind.Object &&
             data.TryGetProperty("ultrastar", out var catalog) && catalog.ValueKind == JsonValueKind.Object &&
             catalog.TryGetProperty("song", out var song) && song.ValueKind == JsonValueKind.Object &&
             song.TryGetProperty("document", out var doc) && doc.ValueKind == JsonValueKind.Object &&
             doc.TryGetProperty("rawText", out var text) && text.ValueKind == JsonValueKind.String)
             return text.GetString()!;
-        throw new FileNotFoundException("This chart is not available in Ultrastar Database yet.");
+        throw new FileNotFoundException("This chart is not available in SingDB yet.");
     }
 
     internal async Task<Edition[]> Editions(CancellationToken token)
@@ -76,7 +76,7 @@ internal sealed partial class UsdbClient : IDatabaseSource, ISyncPackageClient
         using var response = await http.GetAsync("api/catalog/editions", token);
         Check(response);
         return await response.Content.ReadFromJsonAsync<Edition[]>(Json, token)
-            ?? throw new InvalidDataException("Ultrastar Database returned an invalid playlist.");
+            ?? throw new InvalidDataException("SingDB returned an invalid playlist.");
     }
 
     public async Task<UsdbSample> Sample(int id, CancellationToken token)

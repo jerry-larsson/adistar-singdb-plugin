@@ -17,7 +17,7 @@ internal sealed partial class UsdbClient
         Check(response);
         var body = await response.Content.ReadFromJsonAsync<PersonalPlaylistEnvelope>(Json, token);
         if (body?.playlists == null || !PersonalPlaylistSnapshot.Valid(body.playlists))
-            throw new InvalidDataException("Ultrastar Database returned invalid playlists.");
+            throw new InvalidDataException("SingDB returned invalid playlists.");
         return new(response.Headers.ETag?.ToString(), body.playlists);
     }
 }
@@ -46,13 +46,13 @@ internal sealed partial class UsdbClient
         {
             var list = await response.Content.ReadFromJsonAsync<PersonalPlaylist>(Json, token);
             if (list == null || list.id != id || !PersonalPlaylistSnapshot.Valid([list]))
-                throw new InvalidDataException("Ultrastar Database returned an invalid global playlist.");
+                throw new InvalidDataException("SingDB returned an invalid global playlist.");
             return new { state = "ok", etag = next, playlist = list };
         }
         var page = await response.Content.ReadFromJsonAsync<GlobalPlaylistPage>(Json, token);
         if (page?.playlists == null || page.playlists.Length > 50 || page.playlists.Any(list => list == null ||
             !Guid.TryParseExact(list.id, "N", out _) || string.IsNullOrWhiteSpace(list.name) || list.songCount < 0))
-            throw new InvalidDataException("Ultrastar Database returned an invalid list of global playlists.");
+            throw new InvalidDataException("SingDB returned an invalid list of global playlists.");
         return new { state = "ok", etag = next, page.playlists, page.hasMore };
     }
 }

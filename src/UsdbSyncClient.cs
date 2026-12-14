@@ -31,6 +31,6 @@ internal sealed partial class UsdbClient
         using var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, token);
         Check(response);
         return (await response.Content.ReadFromJsonAsync<ChartResponse>(Json, token))?.Songs
-            ?? throw new InvalidDataException("Ultrastar Database returned an invalid chart response.");
+            ?? throw new InvalidDataException("SingDB returned an invalid chart response.");
     }
 }
