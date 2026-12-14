@@ -6,6 +6,6 @@
     </Reference>
   </ItemGroup>
   <Target Name="CheckHostContract" BeforeTargets="ResolveReferences" Condition="!Exists('$(AdistarRuntime)/Adistar.Catalog.dll')">
-    <Error Text="Set AdistarRuntime to the data_Adistar_windows_x86_64 directory from a plugin-compatible Windows release." />
+    <Error Text="Set AdistarRuntime to the directory containing Adistar.Catalog.dll from a plugin-compatible Adistar release." />
   </Target>
 </Project>
